@@ -167,7 +167,7 @@ function getEmployeeForEval(employeeId) {
 
       const eligibleCats = regGetSetting_("Eligible_Categories", "Probation").toLowerCase().split(/\s*,\s*/).filter(String);
       if (!eligExempt && eligibleCats.indexOf(status) === -1) {
-        return { error: `Employee is not eligible for this evaluation (Category: ${empData[i][5]}). Only employees listed for job confirmation can be evaluated here. (এই মূল্যায়ন শুধুমাত্র তালিকাভুক্ত কর্মীদের জন্য।)` };
+        return { error: `Employee is not eligible for this evaluation (Category: ${empData[i][5]}). Only employees in the eligible categories can be evaluated here. (এই মূল্যায়ন শুধুমাত্র তালিকাভুক্ত কর্মীদের জন্য।)` };
       }
 
       if (joinDateStr && !eligExempt) {
@@ -506,7 +506,7 @@ function submitEvaluation(formData) {
 
       <div style="text-align: center; border-bottom: 2px solid #123B63; padding-bottom: 4px; margin-bottom: 6px;">
         <h1 style="color: #123B63; margin: 0; font-size: 15px; font-weight: bold;">${orgName_()}</h1>
-        <h2 style="margin: 2px 0; color: #000; font-size: 12px;">Performance Evaluation Form for Job Confirmation</h2>
+        <h2 style="margin: 2px 0; color: #000; font-size: 12px;">Employee Performance Evaluation Form</h2>
         <h3 style="margin: 0; color: #444; font-weight: normal; font-size: 9px;">Service as of ${regGetSetting_("Effective_Date", "01-12-2026")}${isDemoMode_() ? " · DEMO DATA" : ""}</h3>
       </div>
 
@@ -852,7 +852,7 @@ const DEMO_EMP_HEADERS = ["Employee ID", "Employee Name", "Designation", "Depart
 
 const DEMO_EVAL_EXTRA_HEADERS = ["Education Level", "Completion Status", "Education Updated by Supervisor",
   "Licence Category", "Licence Issue Date", "Licence Expiry Date", "Licence Valid on Effective Date",
-  "Confirmation Eligibility", "Eligibility Reason", "Education Source"];
+  "Final Eligibility", "Eligibility Reason", "Education Source"];
 
 const DEMO_SUPERVISORS = [
   ["20001", "Ayesha Rahman", "Operations Manager", "Operations", "ayesha.rahman@example.com"],
@@ -952,7 +952,7 @@ function setupDemo() {
     ["Min_Tenure_Months", "10", "Minimum months of service on the effective date"],
     ["Eligible_Categories", "Probation", "Comma-separated employee categories that can be evaluated"],
     ["Eligibility_Exception_IDs", "10016", "HR-approved IDs that skip the category and tenure checks"],
-    ["Min_Education_Default", "HSC", "Minimum education for confirmation"],
+    ["Min_Education_Default", "HSC", "Minimum education required"],
     ["HSC_Rule_Applies_To_Drivers", "No", "Apply the education rule to drivers?"],
     ["Driver_Valid_Licence_Required", "Yes", "Drivers need a licence valid on the effective date"],
     ["Demo_Mode", "Yes", "Yes = OTP shown on screen and PDF copy emailed to the owner"],
