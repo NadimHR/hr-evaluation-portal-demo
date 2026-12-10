@@ -1,6 +1,6 @@
 # HR Evaluation Portal — Demo
 
-A lightweight **employee performance evaluation system** for job confirmation, built on **Google Workspace**:
+A lightweight **employee performance evaluation system** built on **Google Workspace**:
 a static web portal (GitHub Pages) + **Google Apps Script** API + **Google Sheets** as the database.
 
 **▶ Live demo:** https://nadimhr.github.io/hr-evaluation-portal-demo/
@@ -25,7 +25,7 @@ Developed by **Md Nadim Hossain**.
 | 8 | **One-time password (OTP)** to the supervisor's official email |
 | 9 | Confirmation checkbox, **duplicate submissions blocked**, data saved to Sheets, **PDF report generated and emailed** instantly |
 
-Extras: confirmation-eligibility check (minimum education, valid driving licence), a next-step pointer that guides the user through the form, and all rules editable in a **Settings** tab — no code changes needed.
+Extras: final eligibility check (minimum education, valid driving licence), a next-step pointer that guides the user through the form, and all rules editable in a **Settings** tab — no code changes needed.
 
 ## Architecture
 
@@ -63,7 +63,7 @@ Set `Demo_Mode` to `No` in the Settings tab for real use: the OTP is then emaile
 | Min_Tenure_Months | 10 | Minimum service before evaluation |
 | Eligible_Categories | Probation | Employee categories that can be evaluated |
 | Eligibility_Exception_IDs | 10016 | HR-approved exceptions |
-| Min_Education_Default | HSC | Minimum education for confirmation |
+| Min_Education_Default | HSC | Minimum education required |
 | Driver_Valid_Licence_Required | Yes | Drivers need a valid licence |
 | Demo_Mode | Yes | OTP on screen, PDF to owner |
 
