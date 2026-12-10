@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Performance Evaluation Portal</title>
+    
+    <style>
+      :root{
+        --navy:#123B63;
+        --blue:#1E5B94;
+        --blue-soft:#EAF3FB;
+        --ink:#17212B;
+        --muted:#667382;
+        --line:#DCE4EC;
+        --surface:#FFFFFF;
+        --bg:#F3F6F9;
+        --success:#16845B;
+        --danger:#B42318;
+        --shadow:0 4px 12px rgba(18,59,99,.05);
+      }
+
+      *{box-sizing:border-box}
+      body{
+        margin:0;
+        font-family: 'Segoe UI', Arial, sans-serif;
+        background:linear-gradient(180deg,#EEF3F8 0,#F7F9FB 45%,#F3F6F9 100%);
+        color:var(--ink);
+        line-height:1.4;
+      }
+
+      /* WIDESCREEN CONTAINER */
+      .container{
+        width: 1400px;
+        max-width: 98%;
+        margin:20px auto;
+        background:var(--surface);
+        border:1px solid #E4EAF0;
+        border-radius:12px;
+        box-shadow:var(--shadow);
+        overflow:hidden;
+        position:relative;
+        padding-bottom:50px;
+      }
+
+      .page-header{
+        text-align:left;
+        margin:0;
+        padding:20px 30px 18px;
+        background:linear-gradient(135deg,#123B63 0%,#1E5B94 100%);
+        color:#fff;
+        position:relative;
+      }
+      .page-header:after{
+        content:""; position:absolute; left:30px; bottom:0; width:60px; height:4px;
+        background:#7CC4F5; border-radius:4px;
+      }
+      .page-header h1{ margin:0 0 4px; font-size:20px; font-weight:700; }
+      .page-header h2{ margin:0; font-size:15px; font-weight:500; }
+      .page-header h2 small{ color:#DCEBFA; font-size:12px; }
+
+      .content-wrap{padding:20px 30px 0}
+
+      .step-header {
+        font-size: 15px; font-weight: 700; color: var(--navy);
+        margin-bottom: 5px; display: flex; align-items: center; gap: 8px;
+      }
+      .step-num {
+        background: var(--navy); color: #fff; border-radius: 50%; width: 24px; height: 24px;
+        display: flex; align-items: center; justify-content: center; font-size: 13px;
+      }
+      .step-instruction { font-size: 12px; color: var(--muted); margin: 0 0 12px 32px; }
+      
+      /* INCREASED VISIBILITY BENGALI FONT */
+      .bn { font-family: Kalpurush, sans-serif; color: #2C3E50; font-size: 1.05em; font-weight: 500; }
+
+      label { display:block; font-weight:650; margin-bottom:4px; font-size:10px; color:#526170; text-transform:uppercase; }
+      
+      input[type="text"], input[type="email"], input[type="file"], input[type="date"], select, textarea{
+        width:100%; padding:8px 10px; border:1px solid #CDD7E1; border-radius:6px;
+        background:#fff; color:var(--ink); font-family:inherit; font-size:13px;
+        transition:border-color .2s,box-shadow .2s;
+      }
+      input[type="file"]{ padding: 5px; font-size: 11px; cursor: pointer; }
+      textarea{resize:vertical;min-height:60px}
+      input:focus, textarea:focus { border-color:#4A88BC; outline:none; box-shadow:0 0 0 3px rgba(30,91,148,.11); }
+      .readonly-field { background:#F7F9FB!important; color:#263746!important; border-color:#D9E1E8!important; pointer-events:none; font-weight:600; }
+
+      .section-card {
+        margin-bottom:20px; border:1px solid var(--line); border-radius:8px;
+        background:#fff; padding: 18px; box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+      }
+      
+      .details-grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:10px 15px; }
+      .edu-top { display:grid; grid-template-columns: 1fr 1fr; gap:10px 15px; margin-bottom:10px; }
+      .edu-top select, .edu-top input { width:100%; }
+      .edu-status { background:#EEF4FA; border:1px solid #D9E1E8; border-radius:8px; padding:10px 12px; margin-bottom:12px; font-size:13px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+      .btn-edu { background:var(--navy); color:#fff; border:none; border-radius:6px; padding:7px 14px; cursor:pointer; font-size:13px; }
+      .btn-edu-ok { background:#15803D; }
+      .btn-edu .bn { color:inherit; opacity:.9; }
+      .edu-status.ok { background:#ECFDF3; border-color:#A7F3D0; color:#166534; }
+      .btn-edu-light { background:#fff; color:var(--navy); border:1px solid var(--navy); }
+      .edu-grid { display:grid; grid-template-columns: 2fr 2fr 1fr 1fr 1.5fr; gap:10px 15px; }
+      .flex-row { display:flex; gap:10px; align-items:flex-end; }
+      .two-col-grid { display:grid; grid-template-columns: 1fr 1fr; gap:20px; }
+
+      /* LIKERT EVALUATION TABLE DESIGN */
+      table { width:100%; border-collapse:collapse; margin-top: 10px; font-size:13px; border:1px solid var(--line); border-radius:6px; overflow:hidden; }
+      th, td { padding:10px; text-align:left; border-bottom:1px solid #E8EDF2; }
+      th { background:var(--blue-soft); color:var(--navy); font-size:11px; text-transform:uppercase; font-weight:700; border-bottom:2px solid var(--blue); vertical-align: bottom;}
+      td:first-child { font-weight:600; color:#273746; line-height: 1.5; }
+      tbody tr:hover { background:#FBFCFD; }
+      
+      /* LARGER, CONVERSATIONAL BENGALI CRITERIA FONT */
+      .crit-bn { display: block; font-weight: normal; font-size: 13.5px; color: #444; margin-top: 4px; font-family: Kalpurush, sans-serif; line-height: 1.4;}
+
+      .scale-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 15px; margin-top: 10px; }
+      .scale-item { background: #F8FAFC; border: 1px solid var(--line); padding: 12px; border-radius: 6px; font-size: 12px; text-align: center; }
+      .scale-item strong { display:block; color: var(--navy); font-size: 13px; margin-bottom: 5px; }
+      .hl { font-weight: 700; color: var(--blue); }
+
+      .warning-banner {
+        background: #FFF8E8; color: #8A5A00; padding: 15px; border-radius: 8px; border: 1px solid #F0D99A;
+        margin: 20px 0 15px 0; font-size: 15px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center;
+      }
+
+      button { background:var(--blue); color:#fff; border:none; padding:9px 18px; cursor:pointer; border-radius:6px; font-size:12px; font-weight:650; transition:background .2s; }
+      button:hover { background:#174D7E }
+      button:disabled { background:#AEBAC5!important; cursor:not-allowed; }
+      .btn-ack { background: var(--success); font-size: 13px; padding: 10px 20px; margin-top: 15px; display: block; margin-left: auto; margin-right: auto; }
+      .btn-submit { width:100%; padding:16px; font-size:16px; font-weight: 700; background:#123B63; margin-top: 10px; border-radius: 8px;}
+      .btn-submit:hover{background:#0D2F4F}
+      .btn-submit:disabled { background:#9AA7B4; cursor:not-allowed; }
+      .ack-box { display:flex; align-items:flex-start; gap:10px; background:#FFFBEB; border:1px solid #FDE68A; border-radius:8px; padding:12px 14px; margin-top:10px; cursor:pointer; }
+      .ack-box.checked { background:#ECFDF3; border-color:#A7F3D0; }
+      .ack-box input { width:18px; height:18px; margin:2px 0 0 0; flex:0 0 auto; cursor:pointer; accent-color:#15803D; }
+      .ack-box label { margin:0; text-transform:none; letter-spacing:normal; font-size:13.5px; font-weight:600; color:#4A3B0A; cursor:pointer; line-height:1.5; }
+      .ack-box.checked label { color:#166534; }
+
+      .status-text { font-size:11px; display:block; margin-top:6px; font-weight:600; }
+      .dev-footer { position:absolute; bottom:15px; left:0; width:100%; text-align:center; font-size:10px; color:#8996A3; }
+
+      @media(max-width:1000px){
+        .details-grid { grid-template-columns: repeat(2, 1fr); }
+        .edu-grid { grid-template-columns: 1fr 1fr; }
+        .scale-grid { grid-template-columns: 1fr; }
+        .two-col-grid { grid-template-columns: 1fr; }
+      }
+      /* ---- Next-step arrow ---- */
+      #nsArrow { position:absolute; z-index:1000; pointer-events:none; width:36px; height:24px; display:none; transition: left .25s, top .25s; }
+      #nsArrow svg { display:block; animation: nsPoint .9s ease-in-out infinite; filter: drop-shadow(0 1px 1px rgba(0,0,0,.2)); }
+      @keyframes nsPoint { 0%,100% { transform: translateX(-7px); } 50% { transform: translateX(0); } }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="page-header">
+        <h1>Employee Performance Evaluation Portal</h1>
+        <h2>Supervisor Evaluation for Job Confirmation <small>(Live demo · fictional data)</small></h2>
+      </div>
+      <div class="content-wrap" style="padding-bottom:0">
+        <details class="section-card" style="margin-bottom:0;background:#F5F9FD;border-color:#CFE0F1">
+          <summary style="cursor:pointer;font-weight:700;color:var(--navy);font-size:14px">&#9432; Try the demo — sample IDs</summary>
+          <p style="font-size:12.5px;color:#455;margin:10px 0 8px">All names, IDs and emails are fictional. In demo mode the OTP is shown on screen and the PDF report goes to the system owner. Submissions are cleared every night.</p>
+          <table style="margin-top:4px;font-size:12.5px"><thead><tr><th>Employee ID</th><th>Designation</th><th>Supervisor ID</th><th>What it shows</th></tr></thead><tbody>
+            <tr><td>10001</td><td>Office Assistant</td><td>20005</td><td>Education pre-filled from HR records</td></tr>
+            <tr><td>10003</td><td>Driver</td><td>20004</td><td>Driving-licence section with a valid licence</td></tr>
+            <tr><td>10004</td><td>Driver</td><td>20004</td><td>Licence expired before the effective date</td></tr>
+            <tr><td>10005</td><td>IT Staff</td><td>20003</td><td>Diploma record, role-specific criteria</td></tr>
+            <tr><td>10009</td><td>Security Guard</td><td>20002</td><td>No education on record — supervisor enters it</td></tr>
+            <tr><td>10011</td><td>Technician</td><td>20001</td><td>Standard evaluation</td></tr>
+            <tr><td>10014</td><td>Library Assistant</td><td>—</td><td>Blocked: category not eligible</td></tr>
+            <tr><td>10015</td><td>Support Staff</td><td>—</td><td>Blocked: minimum tenure not met</td></tr>
+            <tr><td>10016</td><td>Lift Operator</td><td>20002</td><td>Allowed through the HR exception list</td></tr>
+          </tbody></table>
+        </details>
+      </div>
+      
+      <div class="content-wrap">
+      
+      <!-- STEP 1: Search -->
+      <div class="section-card">
+        <div class="step-header"><span class="step-num">1</span> Employee ID Search <span class="bn">(কর্মীর আইডি অনুসন্ধান)</span></div>
+        <p class="step-instruction">Search for the employee using the Employee ID. <span class="bn">(কর্মীর আইডি ব্যবহার করে খুঁজুন।)</span></p>
+        <div class="flex-row">
+          <input type="text" id="searchInput" placeholder="e.g. 10001" style="max-width: 250px;">
+          <button type="button" onclick="searchEmployee()">Find Employee</button>
+        </div>
+        <span id="searchMsg" class="status-text" style="color: #d9534f;"></span>
+      </div>
+
+      <form id="evalForm" onsubmit="event.preventDefault(); submitData();">
+        <fieldset id="formContent" disabled style="border:0; padding:0; margin:0; opacity:0.4; pointer-events:none; transition:opacity 0.3s;">
+          
+          <!-- STEP 2: Details -->
+          <div class="section-card">
+            <div class="step-header"><span class="step-num">2</span> Employee Details Check <span class="bn">(কর্মীর তথ্য যাচাই)</span></div>
+            <p class="step-instruction">Check the employee information displayed after the ID search. <span class="bn">(প্রদর্শিত কর্মীর তথ্য যাচাই করুন।)</span></p>
+            <div class="details-grid">
+              <div><label>Employee ID</label><input type="text" id="empId" class="readonly-field" readonly></div>
+              <div><label>Employee Name</label><input type="text" id="empName" class="readonly-field" readonly></div>
+              <div><label>Designation</label><input type="text" id="empDesignation" class="readonly-field" readonly></div>
+              <div><label>Department</label><input type="text" id="empDepartment" class="readonly-field" readonly></div>
+              <div><label>Joining Date</label><input type="text" id="empJoiningDate" class="readonly-field" readonly></div>
+              <div><label>Job Tenure</label><input type="text" id="empTenure" class="readonly-field" readonly style="color: var(--blue);"></div>
+            </div>
+          </div>
+
+          <!-- STEP 3: Education -->
+          <div class="section-card">
+            <div class="step-header"><span class="step-num">3</span> Highest Education Details <span class="bn">(সর্বোচ্চ শিক্ষাগত যোগ্যতা)</span></div>
+            <p class="step-instruction">Accurately complete the educational qualification. Enter 'N/A' if not applicable. <span class="bn">(শিক্ষাগত যোগ্যতা নির্ভুলভাবে পূরণ করুন। প্রযোজ্য না হলে 'N/A' লিখুন।)</span></p>
+            <div id="eduStatusBox" class="edu-status" style="display:none;">
+              <span id="eduStatusText"></span>
+              <span style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="btnEduConfirm" class="btn-edu btn-edu-ok" onclick="confirmEdu()" style="display:none;">&#10003; Information is correct <span class="bn">(তথ্য সঠিক)</span></button>
+              <button type="button" id="btnEduUpdate" class="btn-edu" onclick="startEduUpdate()" style="display:none;">Update Education <span class="bn">(হালনাগাদ করুন)</span></button>
+              <button type="button" id="btnEduCancel" class="btn-edu btn-edu-light" onclick="cancelEduUpdate()" style="display:none;">Cancel Update <span class="bn">(বাতিল)</span></button>
+              </span>
+            </div>
+            <input type="hidden" id="eduUpdated" value="false">
+            <input type="hidden" id="eduConfirmed" value="false">
+            <div class="edu-top">
+              <div><label>Education Level</label>
+                <select id="eduLevel" required>
+                  <option value="">-- Select level (স্তর নির্বাচন করুন) --</option>
+                  <option>Below SSC</option>
+                  <option>SSC / Dakhil / Equivalent</option>
+                  <option>HSC / Alim / Equivalent</option>
+                  <option>Diploma (after SSC)</option>
+                  <option>Bachelor / Fazil / Equivalent</option>
+                  <option>Masters / Kamil / Equivalent</option>
+                </select></div>
+              <div><label>Completion Status</label>
+                <select id="eduCompletion" required>
+                  <option value="">-- Select (নির্বাচন করুন) --</option>
+                  <option>Completed</option>
+                  <option>Ongoing / Result awaited</option>
+                </select></div>
+            </div>
+            <div class="edu-grid">
+              <div><label>Degree Name</label><input type="text" id="eduDegree" required placeholder="e.g. B.Sc"></div>
+              <div><label>Institution/Board</label><input type="text" id="eduInstitution" required placeholder="e.g. Dhaka Board"></div>
+              <div><label>Group/Major</label><input type="text" id="eduMajor" required placeholder="e.g. Science"></div>
+              <div><label>Passing Year</label><input type="text" id="eduYear" required placeholder="e.g. 2018"></div>
+              <div><label>Result</label><input type="text" id="eduResult" required placeholder="e.g. GPA 5.0"></div>
+            </div>
+          </div>
+
+          <!-- STEP 3B: Driving Licence (Drivers only) -->
+          <div class="section-card" id="licenceCard" style="display:none;">
+            <div class="step-header"><span class="step-num">3B</span> Driving Licence Information <span class="bn">(ড্রাইভিং লাইসেন্সের তথ্য)</span></div>
+            <p class="step-instruction">For Drivers only. Please provide the current driving licence details. <span class="bn">(শুধুমাত্র ড্রাইভারদের জন্য। বর্তমান ড্রাইভিং লাইসেন্সের তথ্য দিন।)</span></p>
+            <div id="licStatusBox" class="edu-status" style="display:none;">
+              <span id="licStatusText"></span>
+              <button type="button" id="btnLicConfirm" class="btn-edu btn-edu-ok" onclick="confirmLic()">&#10003; Licence information is correct <span class="bn">(তথ্য সঠিক)</span></button>
+            </div>
+            <div class="edu-top" style="grid-template-columns: 1fr 1fr 1fr;">
+              <div><label>Licence Category</label>
+                <select id="licenceCategory">
+                  <option value="">-- Select (নির্বাচন করুন) --</option>
+                  <option>Light</option>
+                  <option>Medium</option>
+                  <option>Heavy</option>
+                </select></div>
+              <div><label>Issue Date</label><input type="date" id="licenceIssue"></div>
+              <div><label>Expiry Date</label><input type="date" id="licenceExpiry"></div>
+            </div>
+          </div>
+
+          <!-- STEP 4: Scaling -->
+          <div class="section-card">
+            <div class="step-header"><span class="step-num">4</span> Rating Scale <span class="bn">(রেটিং স্কেল)</span></div>
+            <p class="step-instruction">Read and understand the rating scale before evaluating. <span class="bn">(মূল্যায়ন করার আগে রেটিং স্কেলটি পড়ুন এবং বুঝুন।)</span></p>
+            <div class="scale-grid">
+              <div class="scale-item"><strong>1 = Unsatisfactory <br><span class="bn" style="color:#666; font-size:12px;">(অসন্তোষজনক)</span></strong>Performance <span class="hl">does not meet</span> job requirements. Fails to demonstrate required skills and produces work that does not meet quality standards. <br><span class="bn" style="color:#555; display:block; margin-top:5px;">(কাজের মান আশানুরূপ নয়। প্রয়োজনীয় দক্ষতা দেখাতে ব্যর্থ এবং কাজের মান সন্তোষজনক নয়।)</span></div>
+              <div class="scale-item"><strong>2 = Needs Improvement <br><span class="bn" style="color:#666; font-size:12px;">(উন্নতি প্রয়োজন)</span></strong>Performance <span class="hl">occasionally meets</span> job requirements but needs development. Demonstrates some required skills but needs improvement in others. <br><span class="bn" style="color:#555; display:block; margin-top:5px;">(মাঝে মাঝে ঠিকভাবে কাজ করে তবে আরও উন্নতি প্রয়োজন। কিছু দক্ষতা আছে কিন্তু অন্যান্য ক্ষেত্রে গ্যাপ রয়েছে।)</span></div>
+              <div class="scale-item"><strong>3 = Meets Expectations <br><span class="bn" style="color:#666; font-size:12px;">(প্রত্যাশা পূরণ)</span></strong>Performance <span class="hl">consistently meets</span> job requirements. Demonstrates required skills and produces work that meets quality standards. <br><span class="bn" style="color:#555; display:block; margin-top:5px;">(সবসময় ঠিকঠাকভাবে নিজের দায়িত্ব পালন করে। প্রয়োজনীয় দক্ষতা আছে এবং কাজের মানও ভালো।)</span></div>
+              <div class="scale-item"><strong>4 = Exceeds Expectations <br><span class="bn" style="color:#666; font-size:12px;">(প্রত্যাশার চেয়ে ভালো)</span></strong>Performance <span class="hl">frequently exceeds</span> job requirements. Demonstrates strong skills, initiative, and consistently produces high-quality work. <br><span class="bn" style="color:#555; display:block; margin-top:5px;">(নিজের দায়িত্বের চেয়েও ভালো কাজ করে। খুব ভালো দক্ষতা ও উদ্যোগ দেখায় এবং সবসময় দারুণ কাজ উপহার দেয়।)</span></div>
+              <div class="scale-item"><strong>5 = Outstanding <br><span class="bn" style="color:#666; font-size:12px;">(অসাধারণ)</span></strong>Exceptional performance <span class="hl">consistently exceeding</span> job requirements. Demonstrates exceptional skills, initiative, and produces work of the highest quality. <br><span class="bn" style="color:#555; display:block; margin-top:5px;">(অসাধারণ পারফরম্যান্স, যা সবসময় প্রত্যাশার চেয়ে অনেক বেশি। দারুণ দক্ষতা ও উদ্যোগ নিয়ে সবসময় সেরা মানের কাজ করে।)</span></div>
+            </div>
+            <button type="button" id="btnAck" class="btn-ack" onclick="acknowledgeScale()">Scale Acknowledged ✓</button>
+          </div>
+            
+          <!-- STEP 5: Rating Likert Scale -->
+          <fieldset id="evaluationCriteriaBlock" disabled style="border:0; padding:0; margin:0; opacity:0.4; pointer-events:none; transition:opacity 0.3s;">
+            <div class="section-card">
+              <div class="step-header"><span class="step-num">5</span> Provide Evaluation Rating <span class="bn">(মূল্যায়ন রেটিং প্রদান)</span></div>
+              <p class="step-instruction">Provide a rating for each criterion using the scale above. Do not leave any blank. <span class="bn">(উপরের স্কেল অনুযায়ী রেটিং দিন। কোনো ঘর ফাঁকা রাখবেন না।)</span></p>
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width: 35%;">Criteria <span class="bn" style="text-transform:none; font-size:12px;">(মানদণ্ড)</span></th>
+                    <th style="width: 13%; text-align: center;">1<br><span style="font-size:9px; font-weight:normal;">Unsatisfactory</span></th>
+                    <th style="width: 13%; text-align: center;">2<br><span style="font-size:9px; font-weight:normal;">Needs Imprv.</span></th>
+                    <th style="width: 13%; text-align: center;">3<br><span style="font-size:9px; font-weight:normal;">Meets Expect.</span></th>
+                    <th style="width: 13%; text-align: center;">4<br><span style="font-size:9px; font-weight:normal;">Exceeds Exp.</span></th>
+                    <th style="width: 13%; text-align: center;">5<br><span style="font-size:9px; font-weight:normal;">Outstanding</span></th>
+                  </tr>
+                </thead>
+                <tbody id="criteriaTableBody">
+                  <tr><td colspan="6" style="text-align: center; color: #888; font-style: italic;">Search for an employee to load criteria.</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- STEP 6: Comment & Exceptional Value Segregation -->
+            <div class="section-card">
+              <div class="step-header"><span class="step-num">6</span> Comments & Exceptional Contribution <span class="bn">(মন্তব্য ও ব্যতিক্রমী অবদান)</span></div>
+              <div class="two-col-grid">
+                <div style="background: #F8FAFC; border: 1px solid var(--line); padding: 15px; border-radius: 8px;">
+                  <label style="font-size:12px; color:var(--navy);">Supervisor Remarks (Regular Work) <span class="bn" style="text-transform:none; font-size:13px;">/ সুপারভাইজারের মন্তব্য (নিয়মিত কাজ)</span> *</label>
+                  <p style="font-size:11.5px; color:var(--muted); margin: 6px 0 10px 0; line-height: 1.5;">
+                    Comment strictly about the employee's regular work performance based on the criteria evaluated above.<br>
+                    <span class="bn" style="color:#555; display:block; margin-top:4px; font-size:13.5px;">(উপরে মূল্যায়ন করা মানদণ্ডের উপর ভিত্তি করে কর্মীর নিয়মিত কাজের পারফরম্যান্স সম্পর্কে মন্তব্য করুন।)</span>
+                  </p>
+                  <textarea id="supervisorRemarks" rows="3" required placeholder="Provide brief justification for the scores..."></textarea>
+                </div>
+                <div style="background: #FFF1F0; border: 1px solid #F5C2C7; padding: 15px; border-radius: 8px;">
+                  <label style="font-size:12px; color:var(--danger);">Exceptional Value (Beyond Duty) <span class="bn" style="text-transform:none; font-size:14px;">/ ব্যতিক্রমী অবদান (দায়িত্বের বাইরে)</span></label>
+                  <p style="font-size:11.5px; color:var(--muted); margin: 6px 0 10px 0; line-height: 1.5;">
+                    Comment ONLY if the employee did something exceptional <strong>beyond their regular assigned duties</strong> (e.g., created a new model, introduced a better process) that added distinct value to the institution. <em>Do not write here if they just performed their regular JD extraordinarily well.</em><br>
+                    <span class="bn" style="color:#555; display:block; margin-top:4px; font-size:13.5px;">(শুধুমাত্র তখনই মন্তব্য করুন যদি কর্মী তার <strong>নিয়মিত দায়িত্বের বাইরে গিয়ে</strong> প্রতিষ্ঠানের জন্য ব্যতিক্রমী বা উদ্ভাবনী কিছু করে থাকেন (যেমন: নতুন কোনো মডেল বা প্রক্রিয়া তৈরি করা) যা প্রতিষ্ঠানের মান বৃদ্ধি করেছে। <span style="color: red; font-weight: bold;">শুধুমাত্র নিজের কাজ খুব ভালোভাবে করে এজন্য এখানে কিছু লিখবেন না।</span>)</span>
+                  </p>
+                  <textarea id="exceptionalContribution" rows="2" placeholder="Describe the exceptional contribution or model..."></textarea>
+                  <div style="margin-top: 8px;">
+                    <label style="color:#555;">Supporting Document (Optional, PDF Only, Max 1 File)</label>
+                    <input type="file" id="exceptionalDoc" accept="application/pdf">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </fieldset>
+
+          <div class="two-col-grid">
+            <!-- STEP 7: Evaluator ID Verify -->
+            <div class="section-card" style="margin-bottom:0;">
+              <div class="step-header"><span class="step-num">7</span> Evaluator ID Verify <span class="bn">(আপনার আইডি যাচাই)</span></div>
+              <p class="step-instruction">Verify your identity using your official ID. Only the assigned supervisor of this employee can perform the evaluation. <span class="bn">(অফিশিয়াল আইডি ব্যবহার করে পরিচয় যাচাই করুন। শুধুমাত্র সংশ্লিষ্ট সুপারভাইজার এই মূল্যায়ন করতে পারবেন।)</span></p>
+              <div class="flex-row">
+                <input type="text" id="evaluatorIdInput" placeholder="Enter ID" required style="max-width: 150px;">
+                <button type="button" onclick="fetchEvaluatorInfo()" id="btnFetchEval">Verify</button>
+              </div>
+              <span id="evalMsg" class="status-text"></span>
+              
+              <div class="details-grid" style="margin-top: 12px; display:none; grid-template-columns: 1fr;" id="evaluatorDetailsBox">
+                <div><input type="text" id="evaluatorName" class="readonly-field" readonly required></div>
+                <div><input type="text" id="evaluatorDesignation" class="readonly-field" readonly required></div>
+                <div><input type="text" id="evaluatorDepartment" class="readonly-field" readonly required></div>
+              </div>
+            </div>
+
+            <!-- STEP 8: Email Verify -->
+            <div class="section-card" style="margin-bottom:0;">
+              <div class="step-header"><span class="step-num">8</span> Evaluator Email Verify <span class="bn">(ইমেইল যাচাইকরণ)</span></div>
+              <p class="step-instruction">Your official email is filled in automatically after ID verification and cannot be changed. A PDF copy will be sent here. If the email is incorrect or you face any problem with the form, please contact HR. <span class="bn">(আইডি যাচাইয়ের পর আপনার অফিশিয়াল ইমেইল স্বয়ংক্রিয়ভাবে আসবে, পরিবর্তন করা যাবে না। এখানে পিডিএফ কপি পাঠানো হবে। ইমেইল ভুল হলে বা ফর্মে কোনো সমস্যা হলে এইচআর-এর সাথে যোগাযোগ করুন।)</span></p>
+              <div class="flex-row" style="margin-bottom: 10px;">
+                <input type="email" id="supervisorEmail" required readonly class="readonly-field" placeholder="Auto-filled after ID verification">
+                <button type="button" style="background:var(--ink);" id="btnSendOtp" onclick="sendOtp()">Send OTP</button>
+              </div>
+              <div class="flex-row" id="otpVerifyGroup" style="display:none;">
+                <input type="text" id="otpInput" placeholder="6-digit OTP" style="letter-spacing: 2px; text-align: center;">
+                <button type="button" id="btnVerifyOtp" onclick="verifyOtp()" style="background:var(--success);">Verify OTP</button>
+              </div>
+              <span id="otpMsg" class="status-text"></span>
+            </div>
+          </div>
+
+          <!-- STEP 9: Final Submission -->
+          <div style="margin-top: 20px;">
+            <div class="step-header"><span class="step-num">9</span> Final Submission <span class="bn">(চূড়ান্ত সাবমিশন)</span></div>
+            
+            <div class="warning-banner">
+              <div style="display: flex; align-items: center; justify-content: center; gap: 8px;">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                <strong>WARNING: Ratings cannot be changed after submission.</strong>
+              </div>
+              <span class="bn" style="color:inherit; font-size: 16px; font-weight: 600; margin-top: 3px;">(সাবমিট করার পর রেটিং পরিবর্তন করা যাবে না।)</span>
+            </div>
+            
+            <div class="ack-box" id="ackBox">
+              <input type="checkbox" id="finalAck">
+              <label for="finalAck">I have reviewed the employee information, education and ratings above, and I understand that this evaluation cannot be changed after submission. <span class="bn">(আমি উপরের কর্মীর তথ্য, শিক্ষাগত যোগ্যতা ও রেটিং যাচাই করেছি এবং আমি বুঝেছি যে সাবমিট করার পর এই মূল্যায়ন পরিবর্তন করা যাবে না।)</span></label>
+            </div>
+
+            <button type="submit" id="submitBtn" class="btn-submit" disabled>Submit Final Evaluation</button>
+          </div>
+
+        </fieldset>
+      </form>
+      
+      </div>
+      <div class="dev-footer">Developed by Md Nadim Hossain</div>
+    </div>
+
+    <script>
+      // =========================================================
+      const API_URL = "https://script.google.com/macros/s/AKfycbxJ09hv9pjR0sTYVU3wD7TiAgQv2Jy-StzFf8Nk5Mh0fzPaL1UwjNrXT85YlC-61JRsbw/exec"; 
+      // =========================================================
+
+      let currentCriteriaList = [];
+      let isOtpVerified = false;
+      let isEvaluatorVerified = false;
+
+      // UPDATED FETCH FUNCTION TO PREVENT CORS/HTML ERRORS
+      async function callBackend(actionName, payloadData = {}) {
+        try {
+          const response = await fetch(API_URL, {
+            method: 'POST',
+            redirect: 'follow',
+            headers: {
+              'Content-Type': 'text/plain;charset=utf-8'
+            },
+            body: JSON.stringify({ action: actionName, ...payloadData })
+          });
+          const result = await response.json();
+          if (result.status === 'error') throw new Error(result.message);
+          return result.data;
+        } catch (error) {
+          console.error("API Error:", error);
+          return { error: "System Error: " + error.message };
+        }
+      }
+
+      function searchEmployee() {
+        const id = document.getElementById('searchInput').value;
+        if (!id) return;
+        document.getElementById('searchMsg').innerText = "Fetching employee data... (তথ্য সংগ্রহ করা হচ্ছে...)";
+        document.getElementById('searchMsg').style.color = "var(--blue)";
+        callBackend('getEmployee', { employeeId: id }).then(populateForm);
+      }
+
+      function populateForm(data) {
+        if (data && !data.error) {
+          document.getElementById('searchMsg').innerText = "Employee found. Form unlocked.";
+          document.getElementById('searchMsg').style.color = "var(--success)";
+          
+          document.getElementById('empId').value = data.id;
+          document.getElementById('empName').value = data.name;
+          document.getElementById('empDesignation').value = data.designation;
+          document.getElementById('empDepartment').value = data.department;
+          document.getElementById('empJoiningDate').value = data.joiningDate;
+          document.getElementById('empTenure').value = data.tenure || "N/A"; 
+          
+          setupEducation(data.education);
+          setupLicence(data.isDriver, data.licence);
+
+          currentCriteriaList = data.criteria;
+          buildCriteriaTable(data.criteria);
+          
+          const formFieldset = document.getElementById('formContent');
+          formFieldset.disabled = false; formFieldset.style.opacity = "1"; formFieldset.style.pointerEvents = "auto";
+
+          const evalBlock = document.getElementById('evaluationCriteriaBlock');
+          evalBlock.disabled = true; evalBlock.style.opacity = "0.4"; evalBlock.style.pointerEvents = "none";
+          const ackBtn = document.getElementById('btnAck');
+          ackBtn.innerText = "I have read and understand the rating scale"; ackBtn.style.background = "var(--navy)"; ackBtn.disabled = false;
+        } else {
+          document.getElementById('searchMsg').innerText = data ? data.error : "Failed to load.";
+          document.getElementById('searchMsg').style.color = "var(--danger)";
+          resetTopLevelForm();
+        }
+      }
+
+      const EDU_FIELDS = ['eduLevel','eduCompletion','eduDegree','eduInstitution','eduMajor','eduYear','eduResult'];
+      const EDU_KEYS = { eduLevel:'level', eduCompletion:'completion', eduDegree:'degree', eduInstitution:'institution', eduMajor:'group', eduYear:'year', eduResult:'result' };
+      let loadedEducation = null;
+
+      function setEduLocked(locked) {
+        EDU_FIELDS.forEach(f => {
+          const el = document.getElementById(f);
+          if (el.tagName === 'SELECT') { el.style.pointerEvents = locked ? 'none' : 'auto'; el.tabIndex = locked ? -1 : 0; }
+          else el.readOnly = locked;
+          el.classList.toggle('readonly-field', locked);
+        });
+      }
+      function fillEdu(edu) {
+        EDU_FIELDS.forEach(f => { document.getElementById(f).value = edu ? (edu[EDU_KEYS[f]] || '') : ''; });
+      }
+      function setupEducation(edu) {
+        loadedEducation = (edu && (edu.level || edu.degree)) ? edu : null;
+        const box = document.getElementById('eduStatusBox');
+        box.style.display = 'flex'; box.classList.remove('ok');
+        document.getElementById('eduConfirmed').value = 'false';
+        document.getElementById('btnEduConfirm').style.display = loadedEducation ? 'inline-block' : 'none';
+        document.getElementById('btnEduCancel').style.display = 'none';
+        if (loadedEducation) {
+          fillEdu(loadedEducation);
+          setEduLocked(true);
+          document.getElementById('eduUpdated').value = 'false';
+          document.getElementById('eduStatusText').innerHTML = 'Education information has been filled in from HR records. Please check it: if it is correct, click <b>Information is correct</b>; if it is outdated or incorrect, click <b>Update Education</b> and enter the new information. <span class="bn">(এইচআর রেকর্ড থেকে শিক্ষাগত তথ্য দেওয়া হয়েছে। তথ্য সঠিক হলে "Information is correct" চাপুন; পুরনো বা ভুল হলে "Update Education" চাপুন ও নতুন তথ্য দিন।)</span>';
+          document.getElementById('btnEduUpdate').style.display = 'inline-block';
+        } else {
+          fillEdu(null);
+          setEduLocked(false);
+          document.getElementById('eduUpdated').value = 'true';
+          document.getElementById('eduStatusText').innerHTML = 'No education record found in HR records. Please enter the employee\'s highest education. <span class="bn">(এইচআর রেকর্ডে শিক্ষাগত তথ্য নেই। কর্মীর সর্বোচ্চ শিক্ষাগত যোগ্যতা লিখুন।)</span>';
+          document.getElementById('btnEduUpdate').style.display = 'none';
+        }
+      }
+      function confirmEdu() {
+        document.getElementById('eduConfirmed').value = 'true';
+        document.getElementById('btnEduConfirm').style.display = 'none';
+        document.getElementById('eduStatusBox').classList.add('ok');
+        document.getElementById('eduStatusText').innerHTML = '&#10003; <b>Confirmed by supervisor:</b> the education information below is correct. <span class="bn">(সুপারভাইজার কর্তৃক নিশ্চিত: নিচের শিক্ষাগত তথ্য সঠিক।)</span>';
+      }
+      function startEduUpdate() {
+        document.getElementById('eduConfirmed').value = 'false';
+        document.getElementById('btnEduConfirm').style.display = 'none';
+        document.getElementById('eduStatusBox').classList.remove('ok');
+        fillEdu(null);
+        setEduLocked(false);
+        document.getElementById('eduUpdated').value = 'true';
+        document.getElementById('btnEduUpdate').style.display = 'none';
+        document.getElementById('btnEduCancel').style.display = 'inline-block';
+        document.getElementById('eduStatusText').innerHTML = 'Enter the updated education information below. The previous record will be kept for HR. <span class="bn">(নিচে হালনাগাদ শিক্ষাগত তথ্য লিখুন। আগের তথ্য এইচআর-এর জন্য সংরক্ষিত থাকবে।)</span>';
+        document.getElementById('eduLevel').focus();
+      }
+      function cancelEduUpdate() { setupEducation(loadedEducation); }
+
+      function toIsoDate(s) {
+        if (!s) return '';
+        const m = String(s).match(/^(\d{1,2})-(\d{1,2})-(\d{4})$/);
+        return m ? `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}` : s;
+      }
+      let currentIsDriver = false;
+      function setupLicence(isDriver, lic) {
+        currentIsDriver = !!isDriver;
+        document.getElementById('licenceCard').style.display = currentIsDriver ? 'block' : 'none';
+        ['licenceCategory','licenceIssue','licenceExpiry'].forEach(f => {
+          const el = document.getElementById(f);
+          el.required = currentIsDriver; el.value = '';
+        });
+        if (currentIsDriver && lic) {
+          document.getElementById('licenceCategory').value = lic.category || '';
+          document.getElementById('licenceIssue').value = toIsoDate(lic.issueDate);
+          document.getElementById('licenceExpiry').value = toIsoDate(lic.expiryDate);
+        }
+        licLoaded = (currentIsDriver && lic && (lic.category || lic.expiryDate)) ? licValues() : null;
+        licConfirmed = false;
+        const lb = document.getElementById('licStatusBox');
+        lb.classList.remove('ok');
+        lb.style.display = licLoaded ? 'flex' : 'none';
+        document.getElementById('btnLicConfirm').style.display = 'inline-block';
+        document.getElementById('licStatusText').innerHTML = 'Licence information has been filled in from HR records. If it is correct, click <b>Licence information is correct</b>; otherwise change the details below. <span class="bn">(এইচআর রেকর্ড থেকে লাইসেন্সের তথ্য দেওয়া হয়েছে। সঠিক হলে বাটনটি চাপুন; না হলে নিচে তথ্য পরিবর্তন করুন।)</span>';
+      }
+      let licLoaded = null, licConfirmed = false;
+      function licValues() { return ['licenceCategory','licenceIssue','licenceExpiry'].map(f => document.getElementById(f).value).join('|'); }
+      function licChanged() { return licLoaded !== null && licValues() !== licLoaded; }
+      function confirmLic() {
+        licConfirmed = true;
+        document.getElementById('btnLicConfirm').style.display = 'none';
+        document.getElementById('licStatusBox').classList.add('ok');
+        document.getElementById('licStatusText').innerHTML = '&#10003; <b>Confirmed by supervisor:</b> the licence information below is correct. <span class="bn">(সুপারভাইজার কর্তৃক নিশ্চিত: নিচের লাইসেন্সের তথ্য সঠিক।)</span>';
+      }
+      document.addEventListener('change', e => {
+        if (['licenceCategory','licenceIssue','licenceExpiry'].includes(e.target.id) && licChanged()) {
+          document.getElementById('licStatusBox').style.display = 'none';
+        }
+      });
+      function eduPending() { return document.getElementById('btnEduConfirm').style.display !== 'none' && document.getElementById('eduUpdated').value !== 'true'; }
+      function licPending() { return currentIsDriver && licLoaded !== null && !licConfirmed && !licChanged(); }
+
+      function resetTopLevelForm() {
+        const formFieldset = document.getElementById('formContent');
+        formFieldset.disabled = true; formFieldset.style.opacity = "0.4"; formFieldset.style.pointerEvents = "none";
+      }
+
+      function acknowledgeScale() {
+        const evalBlock = document.getElementById('evaluationCriteriaBlock');
+        const ackBtn = document.getElementById('btnAck');
+        evalBlock.disabled = false; evalBlock.style.opacity = "1"; evalBlock.style.pointerEvents = "auto";
+        ackBtn.innerText = "Scale Acknowledged ✓"; ackBtn.style.background = "#555"; ackBtn.disabled = true;
+      }
+
+      function buildCriteriaTable(criteriaArr) {
+        const tbody = document.getElementById('criteriaTableBody');
+        tbody.innerHTML = ''; 
+        criteriaArr.forEach((criterion, index) => {
+          let parts = criterion.split('(');
+          let enText = parts[0].trim();
+          let bnText = parts.length > 1 ? "(" + parts[1] : "";
+
+          const row = document.createElement('tr');
+          row.innerHTML = `
+            <td>${enText} <br><span class="crit-bn bn">${bnText}</span></td>
+            <td style="text-align:center; vertical-align:middle;"><input type="radio" name="score_${index}" value="1" required style="transform: scale(1.3);"></td>
+            <td style="text-align:center; vertical-align:middle;"><input type="radio" name="score_${index}" value="2" style="transform: scale(1.3);"></td>
+            <td style="text-align:center; vertical-align:middle;"><input type="radio" name="score_${index}" value="3" style="transform: scale(1.3);"></td>
+            <td style="text-align:center; vertical-align:middle;"><input type="radio" name="score_${index}" value="4" style="transform: scale(1.3);"></td>
+            <td style="text-align:center; vertical-align:middle;"><input type="radio" name="score_${index}" value="5" style="transform: scale(1.3);"></td>
+          `;
+          tbody.appendChild(row);
+        });
+      }
+
+      function fetchEvaluatorInfo() {
+        const evalId = document.getElementById('evaluatorIdInput').value;
+        if (!evalId) return alert("Please enter your Evaluator ID first.");
+        const btn = document.getElementById('btnFetchEval'); const msg = document.getElementById('evalMsg');
+        btn.innerText = "Verifying..."; btn.disabled = true; msg.innerText = "";
+        
+        const empIdForEval = document.getElementById('empId').value;
+        if (!empIdForEval) { btn.innerText = "Verify"; btn.disabled = false; return alert("Please search the employee first."); }
+        callBackend('getEvaluator', { evalId: evalId, employeeId: empIdForEval }).then(info => {
+          btn.innerText = "Verify"; btn.disabled = false;
+          if (info && !info.error) {
+            document.getElementById('evaluatorName').value = info.name;
+            document.getElementById('evaluatorDesignation').value = info.designation;
+            document.getElementById('evaluatorDepartment').value = info.department;
+            document.getElementById('supervisorEmail').value = info.email || '';
+            document.getElementById('evaluatorDetailsBox').style.display = "grid";
+            document.getElementById('evaluatorIdInput').readOnly = true; document.getElementById('evaluatorIdInput').classList.add("readonly-field");
+            btn.style.display = "none";
+            msg.innerText = "Identity Verified ✓"; msg.style.color = "var(--success)";
+            isEvaluatorVerified = true;
+          } else {
+            msg.innerText = info ? info.error : "Unknown error occurred."; msg.style.color = "var(--danger)";
+            isEvaluatorVerified = false; document.getElementById('evaluatorDetailsBox').style.display = "none";
+          }
+        });
+      }
+
+      function sendOtp() {
+        const email = document.getElementById('supervisorEmail').value;
+        if (!email) return alert("Please verify your Evaluator ID first. Your official email will be filled in automatically.");
+        const btn = document.getElementById('btnSendOtp');
+        btn.innerText = "Sending..."; btn.disabled = true; document.getElementById('otpMsg').innerText = "";
+        
+        callBackend('sendOtp', { email: email, employeeId: document.getElementById('empId').value }).then(res => {
+          if (res && res.success) {
+            document.getElementById('otpMsg').innerText = res.demo ? res.message : "OTP sent to " + email; document.getElementById('otpMsg').style.color = "var(--success)";
+            document.getElementById('otpVerifyGroup').style.display = "flex"; btn.innerText = "Resend OTP";
+          } else {
+            document.getElementById('otpMsg').innerText = (res && res.message) ? res.message : ((res && res.error) ? res.error : "Error sending OTP.");
+            document.getElementById('otpMsg').style.color = "var(--danger)"; btn.innerText = "Send OTP";
+          }
+          btn.disabled = false;
+        });
+      }
+
+      function verifyOtp() {
+        const email = document.getElementById('supervisorEmail').value;
+        const otp = document.getElementById('otpInput').value;
+        if (!otp) return alert("Please enter the OTP.");
+        
+        callBackend('verifyOtp', { email: email, otp: otp }).then(isValid => {
+          if (isValid === true) {
+            isOtpVerified = true;
+            document.getElementById('otpMsg').innerText = "Email Verified! ✓"; document.getElementById('otpMsg').style.color = "var(--success)";
+            syncSubmitBtn();
+            document.getElementById('otpInput').disabled = true; document.getElementById('btnVerifyOtp').disabled = true;
+            document.getElementById('supervisorEmail').readOnly = true; document.getElementById('supervisorEmail').classList.add("readonly-field");
+          } else {
+            document.getElementById('otpMsg').innerText = "Invalid OTP or OTP Expired. Try again."; document.getElementById('otpMsg').style.color = "var(--danger)";
+          }
+        });
+      }
+
+      function syncSubmitBtn() {
+        const ack = document.getElementById('finalAck');
+        document.getElementById('ackBox').classList.toggle('checked', ack.checked);
+        document.getElementById('submitBtn').disabled = !(isOtpVerified && ack.checked);
+      }
+      document.getElementById('finalAck').addEventListener('change', syncSubmitBtn);
+
+      function submitData() {
+        if (!isEvaluatorVerified) return alert("Please Verify Your Identity before submitting.");
+        if (!isOtpVerified) return alert("Please complete Email verification before submitting.");
+        if (eduPending()) { document.getElementById('eduStatusBox').scrollIntoView({behavior:'smooth',block:'center'}); return alert("Please confirm the education information (click 'Information is correct') or update it before submitting."); }
+        if (!document.getElementById('finalAck').checked) { document.getElementById('ackBox').scrollIntoView({behavior:'smooth',block:'center'}); return alert("Please tick the confirmation box before submitting."); }
+        if (licPending()) { document.getElementById('licStatusBox').scrollIntoView({behavior:'smooth',block:'center'}); return alert("Please confirm the driving licence information or change it before submitting."); }
+
+        const btn = document.getElementById('submitBtn');
+        btn.innerText = "Processing & Saving Evaluation... Please Wait";
+        btn.disabled = true;
+        
+        let scores = [];
+        for (let i = 0; i < currentCriteriaList.length; i++) {
+          const selected = document.querySelector(`input[name="score_${i}"]:checked`);
+          scores.push(selected ? selected.value : "");
+        }
+
+        const formData = {
+          empId: document.getElementById('empId').value,
+          empName: document.getElementById('empName').value,
+          empDesignation: document.getElementById('empDesignation').value,
+          empDepartment: document.getElementById('empDepartment').value,
+          empJoiningDate: document.getElementById('empJoiningDate').value,
+          empTenure: document.getElementById('empTenure').value,
+          eduDegree: document.getElementById('eduDegree').value,
+          eduInstitution: document.getElementById('eduInstitution').value,
+          eduMajor: document.getElementById('eduMajor').value,
+          eduYear: document.getElementById('eduYear').value,
+          eduResult: document.getElementById('eduResult').value,
+          eduLevel: document.getElementById('eduLevel').value,
+          eduCompletion: document.getElementById('eduCompletion').value,
+          eduUpdated: document.getElementById('eduUpdated').value === 'true',
+          eduConfirmed: document.getElementById('eduConfirmed').value === 'true',
+          licConfirmed: licConfirmed && !licChanged(),
+          isDriver: currentIsDriver,
+          licenceCategory: currentIsDriver ? document.getElementById('licenceCategory').value : '',
+          licenceIssue: currentIsDriver ? document.getElementById('licenceIssue').value : '',
+          licenceExpiry: currentIsDriver ? document.getElementById('licenceExpiry').value : '',
+          evaluatorName: document.getElementById('evaluatorName').value,
+          evaluatorDesignation: document.getElementById('evaluatorDesignation').value,
+          evaluatorDepartment: document.getElementById('evaluatorDepartment').value,
+          criteriaList: currentCriteriaList,
+          scores: scores,
+          supervisorRemarks: document.getElementById('supervisorRemarks').value,
+          exceptionalContribution: document.getElementById('exceptionalContribution').value,
+          supervisorEmail: document.getElementById('supervisorEmail').value,
+          evaluatorId: document.getElementById('evaluatorIdInput').value
+        };
+
+        const fileInput = document.getElementById('exceptionalDoc');
+        if (fileInput.files.length > 0) {
+          const file = fileInput.files[0];
+          const reader = new FileReader();
+          reader.onload = function(e) {
+            formData.docBase64 = e.target.result.split(',')[1];
+            executeSubmit(formData, btn);
+          };
+          reader.readAsDataURL(file);
+        } else {
+          executeSubmit(formData, btn);
+        }
+      }
+
+      function executeSubmit(formData, btn) {
+        callBackend('submit', { formData: formData }).then(response => {
+          if (response && response.success) {
+            alert("Evaluation submitted successfully! A PDF copy will be emailed to you shortly.");
+            location.reload(); 
+          } else {
+            alert("Error: " + (response ? (response.message || response.error) : "Failed to submit evaluation."));
+            btn.disabled = false;
+            btn.innerText = "Submit Final Evaluation";
+          }
+        });
+      }
+
+      // ---- Next-step arrow: points at the next box or button to use ----
+      (function () {
+        const $ = id => document.getElementById(id);
+        const val = id => { const el = $(id); return el ? String(el.value || '').trim() : ''; };
+        const shown = el => el && el.offsetParent !== null;
+        const editable = el => el && !el.readOnly && !el.disabled && !el.classList.contains('readonly-field');
+        function target() {
+          if (!val('empId')) return val('searchInput') ? document.querySelector('button[onclick="searchEmployee()"]') : $('searchInput');
+          if (typeof eduPending === 'function' && eduPending()) return $('btnEduConfirm');
+          for (const f of ['eduLevel','eduCompletion','eduDegree','eduInstitution','eduMajor','eduYear','eduResult']) { const el = $(f); if (shown(el) && editable(el) && !val(f)) return el; }
+          if (typeof licPending === 'function' && licPending()) return $('btnLicConfirm');
+          if (shown($('licenceCard'))) for (const f of ['licenceCategory','licenceIssue','licenceExpiry']) if (!val(f)) return $(f);
+          if (shown($('btnAck')) && !$('btnAck').disabled) return $('btnAck');
+          for (const tr of document.querySelectorAll('#criteriaTableBody tr')) { const r = tr.querySelector('input[type=radio]'); if (r && !tr.querySelector('input[type=radio]:checked')) return r; }
+          if (!val('supervisorRemarks')) return $('supervisorRemarks');
+          if (typeof isEvaluatorVerified !== 'undefined' && !isEvaluatorVerified) return val('evaluatorIdInput') ? $('btnFetchEval') : $('evaluatorIdInput');
+          if (typeof isOtpVerified !== 'undefined' && !isOtpVerified) {
+            if (!shown($('otpVerifyGroup'))) return $('btnSendOtp');
+            return val('otpInput') ? $('btnVerifyOtp') : $('otpInput');
+          }
+          if (!$('finalAck').checked) return $('finalAck');
+          return $('submitBtn');
+        }
+        const ar = document.createElement('div');
+        ar.id = 'nsArrow';
+        ar.innerHTML = '<svg width="36" height="24" viewBox="0 0 40 26"><path d="M2 10h22V3l14 10-14 10v-7H2z" fill="#e11d48"/></svg>';
+        document.body.appendChild(ar);
+        const W = 36, H = 24, GAP = 6;
+        const TEXTY = /^(P|SPAN|TD|TH|LI|H1|H2|H3|H4|H5|H6|LABEL|STRONG|B|I|EM|SMALL|IMG|SVG|PATH|A|INPUT|SELECT|TEXTAREA|BUTTON|OPTION)$/;
+        function freeAt(x, y) {
+          if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) return x >= 0 && x <= innerWidth;
+          const e = document.elementFromPoint(x, y);
+          if (!e || e === document.body || e === document.documentElement) return true;
+          if (TEXTY.test(e.tagName)) return false;
+          return ![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+        }
+        function boxFree(l, t) {
+          const pts = [[l + 2, t + 2], [l + W - 2, t + 2], [l + 2, t + H - 2], [l + W - 2, t + H - 2], [l + W / 2, t + H / 2]];
+          return pts.every(p => freeAt(p[0], p[1]));
+        }
+        function place() {
+          let el = target();
+          if (!shown(el)) { ar.style.display = 'none'; return; }
+          let pref = el.tagName === 'BUTTON' ? ['right', 'left', 'top', 'bottom'] : ['left', 'right', 'top', 'bottom'];
+          if (el.type === 'radio') { el = el.closest('tr').firstElementChild; pref = ['left', 'top', 'bottom']; }
+          const r = el.getBoundingClientRect();
+          const pos = {
+            left:   { l: r.left - W - GAP, t: r.top + r.height / 2 - H / 2, rot: 0 },
+            right:  { l: r.right + GAP, t: r.top + r.height / 2 - H / 2, rot: 180 },
+            top:    { l: r.left + r.width / 2 - W / 2, t: r.top - H - GAP, rot: 90 },
+            bottom: { l: r.left + r.width / 2 - W / 2, t: r.bottom + GAP, rot: -90 }
+          };
+          const pick = pref.find(k => boxFree(pos[k].l, pos[k].t)) || pref[0];
+          const p = pos[pick];
+          ar.style.transform = 'rotate(' + p.rot + 'deg)';
+          ar.style.left = (p.l + scrollX) + 'px';
+          ar.style.top = (p.t + scrollY) + 'px';
+          ar.style.display = 'block';
+        }
+        ['input','change','scroll','resize'].forEach(e => window.addEventListener(e, place, true));
+        document.addEventListener('click', () => setTimeout(place, 50), true);
+        setInterval(place, 500);
+        place();
+      })();
+    </script>
+  </body>
+</html>
